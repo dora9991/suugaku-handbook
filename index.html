@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="数学の単語帳 — 考えずに反射で出す計算効率ハンドブック。語彙・作法・感覚の三分類で、小3から大学入試まで。">
+<title>数学の単語帳 — 計算効率ハンドブック</title>
+<style>
+  :root{
+    --paper:#FBFAF5; --card:#FFFFFF; --ink:#20242E; --soft:#5A6072; --faint:#8B90A0;
+    --indigo:#4739C9; --indigo-ink:#2E248C;
+    --vocab:#E8455F;  /* 語彙: 暗記 */
+    --law:#2F79D6;    /* 作法: 手順 */
+    --sense:#E0902A;  /* 感覚: 勘  */
+    --grid:rgba(71,57,201,.055);
+    --line:#E7E3D8;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+    --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Meiryo","Noto Sans JP",sans-serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,"Roboto Mono",monospace;
+    --measure:720px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0; color:var(--ink); font-family:var(--sans);
+    font-size:16.5px; line-height:1.9; letter-spacing:.01em;
+    background:
+      linear-gradient(var(--grid) 1px,transparent 1px) 0 0/26px 26px,
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/26px 26px,
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* reading progress */
+  #prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+    background:linear-gradient(90deg,var(--vocab),var(--indigo),var(--law));}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px;
+    display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr;gap:0}}
+
+  /* ---------- FRACTION (dfrac) ---------- */
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+    margin:0 .16em;line-height:1.08;font-variant-numeric:tabular-nums;}
+  .fr>i{display:block;font-style:normal;padding:0 .42em;}
+  .fr>i:first-child{border-bottom:1.6px solid currentColor;padding-bottom:.06em;}
+  .fr>i:last-child{padding-top:.06em;}
+  .fr .fr{font-size:.85em;margin:0 .1em;}
+
+  /* ---------- HERO ---------- */
+  header.cover{grid-column:1/-1;position:relative;overflow:hidden;
+    margin:0 -20px 30px;padding:78px 24px 60px;
+    background:radial-gradient(120% 100% at 82% -10%,#5346e6 0%,#3b2fbf 42%,#241b7a 100%);
+    color:#fff;border-bottom:4px solid var(--vocab);}
+  header.cover::before{content:"";position:absolute;inset:0;opacity:.5;
+    background:
+      linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px) 0 0/30px 30px,
+      linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px) 0 0/30px 30px;
+    -webkit-mask-image:radial-gradient(120% 90% at 80% 0%,#000,transparent 75%);
+            mask-image:radial-gradient(120% 90% at 80% 0%,#000,transparent 75%);}
+  .cover .watermark{position:absolute;right:-10px;bottom:-40px;font-family:var(--mono);
+    font-size:200px;font-weight:700;color:rgba(255,255,255,.06);line-height:1;
+    pointer-events:none;user-select:none;letter-spacing:-.04em;}
+  .cover-in{position:relative;max-width:900px;margin:0 auto;}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.42em;
+    text-transform:uppercase;color:#c9c3ff;margin:0 0 18px;}
+  header.cover h1{font-family:var(--serif);font-weight:600;
+    font-size:clamp(38px,7vw,68px);line-height:1.08;margin:0;letter-spacing:.01em;
+    text-wrap:balance;}
+  header.cover .sub{font-family:var(--serif);font-size:clamp(17px,2.4vw,22px);
+    color:#e7e4ff;margin:14px 0 0;font-weight:400;}
+  .lead{max-width:600px;margin:26px 0 0;color:#d9d6f5;font-size:15.5px;line-height:1.9;}
+  .lead b{color:#fff;font-weight:600;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 0;}
+  .legend .lg{flex:1 1 180px;min-width:170px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:15px 17px;
+    backdrop-filter:blur(4px);}
+  .legend .lg .k{display:inline-flex;align-items:center;gap:8px;font-weight:700;
+    font-size:15px;margin-bottom:5px;}
+  .legend .lg .dot{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.12);}
+  .legend .lg p{margin:0;font-size:13px;color:#d9d6f5;line-height:1.65;}
+  .lg.v .dot{background:var(--vocab)} .lg.l .dot{background:var(--law)} .lg.s .dot{background:var(--sense)}
+
+  /* ---------- SIDEBAR TOC ---------- */
+  aside{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+    padding:34px 0 40px;}
+  @media(max-width:900px){aside{display:none}}
+  aside .tt{font-family:var(--mono);font-size:11px;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--faint);margin:0 0 14px 10px;}
+  aside nav a{display:flex;gap:12px;align-items:baseline;text-decoration:none;
+    color:var(--soft);font-size:13.5px;line-height:1.4;padding:7px 10px;border-radius:9px;
+    transition:background .15s,color .15s;}
+  aside nav a .num{font-family:var(--mono);font-size:11.5px;color:var(--faint);min-width:20px;font-weight:600;}
+  aside nav a:hover{background:rgba(71,57,201,.06);color:var(--ink);}
+  aside nav a.on{background:rgba(71,57,201,.10);color:var(--indigo-ink);font-weight:600;}
+  aside nav a.on .num{color:var(--indigo);}
+
+  /* ---------- MAIN ---------- */
+  main{min-width:0;padding-bottom:80px;}
+  section{scroll-margin-top:20px;margin:0 0 14px;}
+  .chapter{max-width:var(--measure);}
+
+  .ch-head{display:flex;align-items:flex-start;gap:18px;margin:52px 0 26px;
+    padding-top:22px;border-top:2px solid var(--line);}
+  .ch-head .cno{font-family:var(--mono);font-weight:700;font-size:15px;
+    color:#fff;background:var(--indigo);width:44px;height:44px;flex:none;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(71,57,201,.28);}
+  .ch-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,4vw,32px);
+    margin:0;line-height:1.2;letter-spacing:.01em;text-wrap:balance;}
+  .ch-head .cgrade{font-family:var(--mono);font-size:12px;color:var(--faint);
+    letter-spacing:.06em;margin-top:5px;display:block;}
+
+  h3{font-family:var(--sans);font-weight:800;font-size:18.5px;margin:34px 0 12px;
+    display:flex;align-items:center;gap:10px;line-height:1.35;}
+  p{margin:0 0 15px;}
+  .measure p,.measure li{max-width:66ch;}
+
+  /* category tags */
+  .tag{font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.04em;
+    padding:3px 10px;border-radius:999px;flex:none;line-height:1.5;color:#fff;}
+  .tag.v{background:var(--vocab)} .tag.l{background:var(--law)} .tag.s{background:var(--sense)}
+
+  /* cards */
+  .card{position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:20px 22px 20px 26px;margin:0 0 18px;
+    box-shadow:0 1px 0 rgba(20,24,40,.02),0 10px 26px -18px rgba(20,24,40,.22);}
+  .card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:5px;}
+  .card.v::before{background:var(--vocab)} .card.l::before{background:var(--law)} .card.s::before{background:var(--sense)}
+  .card h4{margin:0 0 12px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:10px;
+    flex-wrap:wrap;line-height:1.4;}
+  .card h4 .ti{color:var(--ink);}
+  .card ul{margin:6px 0 0;padding-left:20px;}
+  .card ul li{margin:7px 0;}
+  .card p:last-child,.card ul:last-child{margin-bottom:0;}
+
+  /* formula pill */
+  .f{font-family:var(--mono);font-size:.94em;background:rgba(71,57,201,.07);
+    color:var(--indigo-ink);padding:2px 7px;border-radius:6px;font-variant-numeric:tabular-nums;
+    white-space:nowrap;display:inline-flex;align-items:center;}
+  .card.v .f{background:rgba(232,69,95,.09);color:#b32138}
+  .card.l .f{background:rgba(47,121,214,.10);color:#1c5aa8}
+  .card.s .f{background:rgba(224,144,42,.12);color:#a8630c}
+  b,strong{font-weight:700}
+  .hi{background:linear-gradient(transparent 58%,rgba(224,144,42,.38) 58%);padding:0 2px;font-weight:700;}
+
+  /* tables */
+  .tbox{overflow-x:auto;margin:0 0 8px;border-radius:12px;}
+  table.ref{border-collapse:collapse;width:100%;font-size:14.5px;
+    font-variant-numeric:tabular-nums;background:var(--card);}
+  table.ref th,table.ref td{border:1px solid var(--line);padding:8px 12px;text-align:left;white-space:nowrap;
+    vertical-align:middle;}
+  table.ref th{background:#F3F1EA;font-weight:700;font-size:13px;color:var(--soft);}
+  table.ref td .f{background:none;padding:0;color:var(--indigo-ink);}
+  table.ref tr:nth-child(even) td{background:#FCFBF7;}
+  table.ref caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--faint);
+    padding:0 0 8px;font-family:var(--mono);}
+  .eq{color:var(--faint);padding:0 2px}
+
+  /* teacher note (💬) */
+  .note{position:relative;background:#F4F6FB;border:1px solid #E1E6F2;border-left:4px solid var(--law);
+    border-radius:0 12px 12px 0;padding:13px 18px 13px 46px;margin:16px 0;font-size:14.5px;
+    color:#2c3444;line-height:1.75;}
+  .note::before{content:"💬";position:absolute;left:14px;top:12px;font-size:17px;}
+  .note b{color:var(--indigo-ink)}
+
+  /* generic lists */
+  main ul{padding-left:22px} main li{margin:7px 0}
+  .plain{list-style:none;padding-left:0}
+  .plain li{padding-left:24px;position:relative;margin:9px 0}
+  .plain li::before{content:"›";position:absolute;left:6px;color:var(--indigo);font-weight:700}
+
+  /* ---------- FLASHCARDS ---------- */
+  .fc-intro{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);margin:4px 0 16px;
+    flex-wrap:wrap;}
+  .fc-intro .pill{font-family:var(--mono);font-size:11px;background:var(--vocab);color:#fff;
+    padding:3px 9px;border-radius:999px;font-weight:700;letter-spacing:.03em}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px;margin:0 0 10px;}
+  .fc{perspective:800px;background:none;border:none;padding:0;cursor:pointer;font-family:inherit;
+    aspect-ratio:5/4;}
+  .fc .inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.4,.1,.2,1);
+    transform-style:preserve-3d;}
+  .fc.flip .inner{transform:rotateY(180deg);}
+  @media (prefers-reduced-motion:reduce){.fc .inner{transition:none}}
+  .fc .side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;
+    font-family:var(--mono);font-variant-numeric:tabular-nums;padding:6px;text-align:center;}
+  .fc .front{background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:22px;font-weight:700;}
+  .fc .front small{font-family:var(--sans);font-size:10px;color:var(--faint);font-weight:600;
+    letter-spacing:.12em;margin-top:8px;text-transform:uppercase}
+  .fc .back{background:linear-gradient(140deg,#E8455F,#c8324c);color:#fff;transform:rotateY(180deg);
+    font-size:23px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+  .fc .front .fr>i:first-child{border-color:var(--ink)}
+  .fc:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:14px}
+
+  /* checklist / verify */
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px;}
+  .steps li{counter-increment:s;position:relative;padding:14px 18px 14px 56px;background:var(--card);
+    border:1px solid var(--line);border-radius:13px;font-size:15px;}
+  .steps li::before{content:counter(s);position:absolute;left:14px;top:13px;width:28px;height:28px;
+    background:var(--indigo);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:700;font-size:14px;}
+  .steps li b{color:var(--indigo-ink)}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--indigo);font-weight:700;margin:0 0 4px;}
+  .callout{background:linear-gradient(135deg,rgba(71,57,201,.06),rgba(232,69,95,.05));
+    border:1px dashed rgba(71,57,201,.3);border-radius:16px;padding:22px 24px;margin:24px 0;}
+  .callout p:last-child{margin-bottom:0}
+
+  footer{grid-column:1/-1;max-width:var(--measure);margin:40px auto 0;padding:26px 4px 60px;
+    border-top:2px solid var(--line);color:var(--faint);font-size:13px;font-family:var(--mono);}
+  footer b{color:var(--soft)}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;}
+  .rv.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+
+<div id="prog"></div>
+
+<header class="cover">
+  <div class="watermark">√</div>
+  <div class="cover-in">
+    <p class="eyebrow">Math Vocabulary Handbook — v2</p>
+    <h1>数学の単語帳</h1>
+    <p class="sub">考えずに反射で出す、計算効率ハンドブック</p>
+    <p class="lead">英単語と同じで、数学にも<b>「考えずに反射で出てくるべき語彙」</b>がある。
+      語彙が反射になるほど、ワーキングメモリは思考に回せる。これは暗記の押し付けではなく、
+      <b>高級な問題のために「考える体力」を温存する技術</b>だ。</p>
+
+    <div class="legend">
+      <div class="lg v"><span class="k"><span class="dot"></span>語彙</span>
+        <p>暗記して反射にする数値・対応表。<br>例：2¹⁰ = 1024</p></div>
+      <div class="lg l"><span class="k"><span class="dot"></span>作法</span>
+        <p>毎回同じ型で処理する計算習慣。<br>例：分数の掛け算は約分が先</p></div>
+      <div class="lg s"><span class="k"><span class="dot"></span>感覚</span>
+        <p>見た瞬間に働く方針選択の勘。<br>例：和と積を見たら対称式</p></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside>
+    <p class="tt">目次 / Contents</p>
+    <nav id="toc">
+      <a href="#c0"><span class="num">0</span>三大作法（全学年共通）</a>
+      <a href="#c1"><span class="num">1</span>整数の語彙（小3〜小4）</a>
+      <a href="#c2"><span class="num">2</span>小数・分数・割合（小5〜小6）</a>
+      <a href="#c3"><span class="num">3</span>代数と根号（中1〜中3）</a>
+      <a href="#c4"><span class="num">4</span>解析と離散（高校基礎）</a>
+      <a href="#c5"><span class="num">5</span>分野別の感覚（大学入試）</a>
+      <a href="#c6"><span class="num">6</span>入試の検算五種</a>
+      <a href="#c7"><span class="num">7</span>使い方・授業運用</a>
+    </nav>
+  </aside>
+
+  <main>
+
+  <!-- ========== 0 ========== -->
+  <section id="c0" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">0</span>
+      <div><h2>全学年共通の三大作法</h2>
+        <span class="cgrade">この3つは、どの学年でも土台になる</span></div>
+    </div>
+
+    <ol class="steps">
+      <li><b>計算する前に、全体を1秒眺める。</b> 約分・並べ替え・分配（くくり出し）・置き換えのチャンスを、手を動かす前に探す。</li>
+      <li><b>概算で検算する。</b> 桁数と一の位、答えの範囲（確率なら0〜1）だけでも確かめる癖をつける。</li>
+      <li><b>「＝」は縦に揃えて書く。</b> 計算ミスの多くは「答案が汚くて、自分の字を読み違える」ことから起きる。</li>
+    </ol>
+
+    <div class="note"><b>計算力の差は「速さ」ではなく「手を動かす前に見る量」の差。</b>
+      速い生徒ほど、実は書く前に長く見ている。</div>
+  </section>
+
+  <!-- ========== 1 ========== -->
+  <section id="c1" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">1</span>
+      <div><h2>整数の語彙</h2><span class="cgrade">小3 〜 小4</span></div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">九九の弱点ゾーン</span></h4>
+      <div class="fc-intro"><span class="pill">TAP</span>カードをめくって反射チェック。この5〜6個だけが、中3になっても遅い。</div>
+      <div class="cards" data-fc>
+        <button class="fc"><div class="inner"><div class="side front">6 × 7<small>?</small></div><div class="side back">42</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">7 × 8<small>?</small></div><div class="side back">56</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">6 × 8<small>?</small></div><div class="side back">48</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">4 × 7<small>?</small></div><div class="side back">28</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">7 × 9<small>?</small></div><div class="side back">63</div></div></button>
+      </div>
+      <div class="note">九九全体ではなく、この数個だけがつまずきの根。<b>因数分解のつまずきの根も、ここにある。</b></div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">相性のいいペア（キリ番を作る組）</span></h4>
+      <div class="tbox"><table class="ref">
+        <tr><th>反射</th><th>使い所</th></tr>
+        <tr><td><span class="f">25×4 = 100</span></td><td>25 や 4 を見たら相方を探す</td></tr>
+        <tr><td><span class="f">125×8 = 1000</span></td><td>8×125 系</td></tr>
+        <tr><td><span class="f">15×4 = 60 / 75×4 = 300</span></td><td>時間・角度計算</td></tr>
+        <tr><td>足して100のペア（<span class="f">37+63</span> など）</td><td>補数感覚。暗算の土台</td></tr>
+      </table></div>
+    </div>
+
+    <div class="card l">
+      <h4><span class="tag l">作法</span><span class="ti">計算を軽くする3つの型</span></h4>
+      <ul>
+        <li><b>×5 は ×10÷2。</b> <span class="f">48×5 = 480÷2 = 240</span>。×50 は ×100÷2。</li>
+        <li><b>×99, ×98 は分配。</b> <span class="f">98×7 = 700−14 = 686</span>。</li>
+        <li><b>たし算・かけ算は並べ替えてよい。</b> <span class="f">25×13×4 → 25×4</span> を先に。</li>
+      </ul>
+      <div class="note">「左から順に計算しなければいけない」という思い込みが強い。
+        <b>「並べ替えは合法」と明示的に許可する</b>と、計算そのものが変わる。</div>
+    </div>
+  </section>
+
+  <!-- ========== 2 ========== -->
+  <section id="c2" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">2</span>
+      <div><h2>小数・分数・割合の語彙</h2><span class="cgrade">小5 〜 小6</span></div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">小数 ⇔ 分数 変換表 ★最重要</span></h4>
+      <div class="fc-intro"><span class="pill">TAP</span>この表が反射なら <span class="f"><span class="fr"><i>1</i><i>4</i></span>×<span class="fr"><i>1</i><i>4</i></span> = <span class="fr"><i>1</i><i>16</i></span></span> と即答できる。<b>費用対効果が最も高い暗記。</b></div>
+      <div class="cards" data-fc>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>1</i><i>2</i></span><small>?</small></div><div class="side back">0.5</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>1</i><i>4</i></span><small>?</small></div><div class="side back">0.25</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>3</i><i>4</i></span><small>?</small></div><div class="side back">0.75</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>1</i><i>5</i></span><small>?</small></div><div class="side back">0.2</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>2</i><i>5</i></span><small>?</small></div><div class="side back">0.4</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>1</i><i>8</i></span><small>?</small></div><div class="side back">0.125</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>3</i><i>8</i></span><small>?</small></div><div class="side back">0.375</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>5</i><i>8</i></span><small>?</small></div><div class="side back">0.625</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>7</i><i>8</i></span><small>?</small></div><div class="side back">0.875</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>1</i><i>20</i></span><small>?</small></div><div class="side back">0.05</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>1</i><i>25</i></span><small>?</small></div><div class="side back">0.04</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front"><span class="fr"><i>1</i><i>50</i></span><small>?</small></div><div class="side back">0.02</div></div></button>
+      </div>
+      <p style="font-size:14px;color:var(--soft);margin:6px 0 0">おまけの循環小数：<span class="f"><span class="fr"><i>1</i><i>3</i></span>=0.333…</span> <span class="f"><span class="fr"><i>1</i><i>6</i></span>=0.166…</span> <span class="hi"><span class="f" style="background:none"><span class="fr"><i>1</i><i>7</i></span>=0.142857…</span></span>（142857が循環） <span class="f"><span class="fr"><i>1</i><i>9</i></span>=0.111…</span></p>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">360の約数感覚 — 倍数もセットで</span></h4>
+      <div class="fc-intro">「360を見たら約分」の反射。円グラフ・おうぎ形・確率まで一生使う。</div>
+      <div class="tbox"><table class="ref">
+        <caption>中心角 / 360 → 約分後</caption>
+        <tr>
+          <th>中心角/360</th><th>=</th><th>割合</th>
+          <th>中心角/360</th><th>=</th><th>割合</th>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>30</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>12</i></span></td>
+          <td><span class="fr"><i>36</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>10</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>40</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>9</i></span></td>
+          <td><span class="fr"><i>45</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>8</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>60</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>6</i></span></td>
+          <td><span class="fr"><i>72</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>5</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>90</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>4</i></span></td>
+          <td><span class="fr"><i>108</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>3</i><i>10</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>120</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>3</i></span></td>
+          <td><span class="fr"><i>135</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>3</i><i>8</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="hi"><span class="fr"><i>144</i><i>360</i></span></span></td><td class="eq">=</td><td><span class="fr"><i>2</i><i>5</i></span></td>
+          <td><span class="fr"><i>150</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>5</i><i>12</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>180</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>1</i><i>2</i></span></td>
+          <td><span class="fr"><i>216</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>3</i><i>5</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>225</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>5</i><i>8</i></span></td>
+          <td><span class="fr"><i>240</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>2</i><i>3</i></span></td>
+        </tr>
+        <tr>
+          <td><span class="fr"><i>270</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>3</i><i>4</i></span></td>
+          <td><span class="fr"><i>300</i><i>360</i></span></td><td class="eq">=</td><td><span class="fr"><i>5</i><i>6</i></span></td>
+        </tr>
+      </table></div>
+      <div class="note">基準の6個（<span class="f"><span class="fr"><i>1</i><i>5</i></span>,<span class="fr"><i>1</i><i>6</i></span>,<span class="fr"><i>1</i><i>8</i></span>,<span class="fr"><i>1</i><i>9</i></span>,<span class="fr"><i>1</i><i>10</i></span>,<span class="fr"><i>1</i><i>12</i></span></span>）を覚えたら、
+        <b>その倍数（144, 216, 270…）はかけ算で即出せる。</b></div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">時間 ⇔ 分数・単位換算</span></h4>
+      <ul>
+        <li><span class="f">15分 = <span class="fr"><i>1</i><i>4</i></span>時間</span> <span class="f">20分 = <span class="fr"><i>1</i><i>3</i></span></span> <span class="f">45分 = <span class="fr"><i>3</i><i>4</i></span></span> <span class="f">12分 = <span class="fr"><i>1</i><i>5</i></span></span> <span class="f">6分 = 0.1時間</span></li>
+        <li>時速36km ＝ 秒速10m（<span class="f">÷3.6</span> の代表例として1つ暗記）</li>
+        <li><span class="f">1L = 1000mL = 1000cm³</span>　<span class="f">1m² = 10000cm²</span>　<span class="f">1ha = 10000m²</span></li>
+      </ul>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">3.14 の段</span></h4>
+      <div class="tbox"><table class="ref">
+        <tr><td><span class="f">×2 = 6.28</span></td><td><span class="f">×3 = 9.42</span></td><td><span class="f">×4 = 12.56</span></td><td><span class="f">×5 = 15.7</span></td></tr>
+        <tr><td><span class="f">×6 = 18.84</span></td><td><span class="f">×8 = 25.12</span></td><td><span class="f">×9 = 28.26</span></td><td><span class="f">×16 = 50.24</span></td></tr>
+        <tr><td colspan="2"><span class="f">×25 = 78.5</span></td><td colspan="2"></td></tr>
+      </table></div>
+    </div>
+
+    <div class="card l">
+      <h4><span class="tag l">作法</span><span class="ti">分数・小数を軽く扱う</span></h4>
+      <ul>
+        <li><b>分数の掛け算は、必ず約分を先に</b>してから計算する。</li>
+        <li><b>小数の乗除は分数に直せないか先に考える。</b> <span class="f">0.75×0.4 = <span class="fr"><i>3</i><i>4</i></span>×<span class="fr"><i>2</i><i>5</i></span> = <span class="fr"><i>3</i><i>10</i></span></span></li>
+        <li><b>÷0.5 は ×2、÷0.25 は ×4。</b>（「割ると増える」への違和感をここで解消）</li>
+        <li>わり算が続くときは<b>分数で書いて、まとめて約分。</b></li>
+        <li><b>3.14 は最後に1回だけ掛ける。</b> 複合図形は <span class="f">3.14×(16−4)</span> と先にくくる。</li>
+      </ul>
+      <div class="note">「÷小数・÷分数で数が大きくなる」を気持ち悪いまま放置した生徒は、
+        高校で割合・確率・濃度すべてに不安を抱える。<b>ここは急がず身体化させたい。</b></div>
+    </div>
+  </section>
+
+  <!-- ========== 3 ========== -->
+  <section id="c3" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">3</span>
+      <div><h2>代数と根号の語彙</h2><span class="cgrade">中1 〜 中3</span></div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">平方数（11〜19は必須、20〜25で貴族）</span></h4>
+      <div class="fc-intro"><span class="pill">TAP</span>語彙にあると √・因数分解・三平方・解の吟味がすべて速い。</div>
+      <div class="cards" data-fc>
+        <button class="fc"><div class="inner"><div class="side front">11²<small>?</small></div><div class="side back">121</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">12²<small>?</small></div><div class="side back">144</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">13²<small>?</small></div><div class="side back">169</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">14²<small>?</small></div><div class="side back">196</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">15²<small>?</small></div><div class="side back">225</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">16²<small>?</small></div><div class="side back">256</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">17²<small>?</small></div><div class="side back">289</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">18²<small>?</small></div><div class="side back">324</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">19²<small>?</small></div><div class="side back">361</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">21²<small>?</small></div><div class="side back">441</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">23²<small>?</small></div><div class="side back">529</div></div></button>
+        <button class="fc"><div class="inner"><div class="side front">25²<small>?</small></div><div class="side back">625</div></div></button>
+      </div>
+      <div class="note">語彙にないと <span class="f" style="background:none">√169</span> でわざわざ素因数分解を始める。</div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">べき乗</span></h4>
+      <ul>
+        <li>2のべき：<span class="f">2, 4, 8, 16, 32, 64, 128, 256, 512,</span> <span class="hi"><span class="f" style="background:none">1024 = 2¹⁰</span></span></li>
+        <li>3のべき：<span class="f">3, 9, 27, 81, 243</span>　5のべき：<span class="f">5, 25, 125, 625</span></li>
+        <li>立方数：<span class="f">1, 8, 27, 64, 125, 216, 343, 512, 729, 1000</span></li>
+      </ul>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">平方根の近似値（語呂ごと）</span></h4>
+      <div class="tbox"><table class="ref">
+        <tr><th>値</th><th>近似</th><th>語呂</th></tr>
+        <tr><td><span class="f">√2</span></td><td><span class="f">≒ 1.41421356</span></td><td>一夜一夜に人見頃</td></tr>
+        <tr><td><span class="f">√3</span></td><td><span class="f">≒ 1.7320508</span></td><td>人並みに奢れや</td></tr>
+        <tr><td><span class="f">√5</span></td><td><span class="f">≒ 2.2360679</span></td><td>富士山麓オウム鳴く</td></tr>
+      </table></div>
+      <p style="font-size:14px;color:var(--soft);margin:6px 0 0">派生：<span class="f">√6 = √2√3 ≒ 2.449</span> <span class="f">√8 = 2√2 ≒ 2.83</span> <span class="f">√10 ≒ 3.16</span></p>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">素数っぽい顔をした合成数（引っかけ番付）</span></h4>
+      <div class="tbox"><table class="ref">
+        <tr><td><span class="f">51 = 3×17</span></td><td><span class="f">57 = 3×19</span></td><td><span class="f">87 = 3×29</span></td></tr>
+        <tr><td class="hi"><span class="f" style="background:none">91 = 7×13</span></td><td><span class="f">119 = 7×17</span></td><td><span class="f">133 = 7×19</span></td></tr>
+        <tr><td><span class="f">143 = 11×13</span></td><td><span class="f">187 = 11×17</span></td><td><span class="f">209 = 11×19</span></td></tr>
+        <tr><td><span class="f">221 = 13×17</span></td><td colspan="2">倍数判定：各位の和→3・9／下2桁→4／下3桁→8</td></tr>
+      </table></div>
+      <div class="note"><b>91 = 7×13</b> は中3の因数分解から大学入試の整数問題まで出続ける横綱。</div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">有名直角三角形</span></h4>
+      <p><span class="f">3 : 4 : 5</span>　<span class="f">5 : 12 : 13</span>　<span class="f">8 : 15 : 17</span>　<span class="f">7 : 24 : 25</span>　／
+        三角定規 <span class="f">1 : 1 : √2</span>　<span class="f">1 : 2 : √3</span></p>
+    </div>
+
+    <div class="card l">
+      <h4><span class="tag l">作法</span><span class="ti">符号と根号の型</span></h4>
+      <ul>
+        <li><b>√ の中に平方数を見つける反射：</b> <span class="f">√48 → √(16×3) = 4√3</span></li>
+        <li><b>因数分解は「共通因数 → 公式」の順。</b></li>
+        <li><b>代入は括弧をつけてから：</b> x=−3 なら <span class="f">(−3)²</span>。符号ミスの過半数はここ。</li>
+        <li><b>− の分配は全員に配る：</b> <span class="f">−2(x−3) = −2x+6</span></li>
+        <li><b>繁分数の入口：</b> ÷分数は×逆数。<span class="f"><span class="fr"><i>1</i><i><span class="fr"><i>1</i><i>4</i></span></i></span> = 4</span> を「逆数の逆数」で即答。</li>
+        <li>3.14の段は卒業し、<b>π は文字として最後まで残す。</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 4 ========== -->
+  <section id="c4" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">4</span>
+      <div><h2>解析と離散の語彙</h2><span class="cgrade">高校基礎</span></div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">三角比の値（0°〜180°）</span></h4>
+      <div class="tbox"><table class="ref">
+        <caption>単位円を描いて導ける＋反射で出る、の両立が必要</caption>
+        <tr><th>θ</th><th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th><th>120°</th><th>135°</th><th>150°</th><th>180°</th></tr>
+        <tr><th>sin</th><td>0</td><td><span class="fr"><i>1</i><i>2</i></span></td><td><span class="fr"><i>√2</i><i>2</i></span></td><td><span class="fr"><i>√3</i><i>2</i></span></td><td>1</td><td><span class="fr"><i>√3</i><i>2</i></span></td><td><span class="fr"><i>√2</i><i>2</i></span></td><td><span class="fr"><i>1</i><i>2</i></span></td><td>0</td></tr>
+        <tr><th>cos</th><td>1</td><td><span class="fr"><i>√3</i><i>2</i></span></td><td><span class="fr"><i>√2</i><i>2</i></span></td><td><span class="fr"><i>1</i><i>2</i></span></td><td>0</td><td><span class="fr"><i>−1</i><i>2</i></span></td><td><span class="fr"><i>−√2</i><i>2</i></span></td><td><span class="fr"><i>−√3</i><i>2</i></span></td><td>−1</td></tr>
+        <tr><th>tan</th><td>0</td><td><span class="fr"><i>1</i><i>√3</i></span></td><td>1</td><td>√3</td><td>—</td><td>−√3</td><td>−1</td><td><span class="fr"><i>−1</i><i>√3</i></span></td><td>0</td></tr>
+      </table></div>
+      <div class="note">「描けば出せる」は正しいが、毎回描く生徒は時間切れになる。</div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">常用対数（3つ覚えて5つ導く）</span></h4>
+      <ul>
+        <li>暗記：<span class="f">log2 ≒ 0.3010</span> <span class="f">log3 ≒ 0.4771</span> <span class="f">log7 ≒ 0.8451</span></li>
+        <li>導出：<span class="f">log4 = 2log2</span> <span class="f">log5 = 1−log2</span> <span class="f">log6 = log2+log3</span> <span class="f">log8 = 3log2</span> <span class="f">log9 = 2log3</span></li>
+        <li><span class="f">e ≒ 2.718</span>　<span class="hi"><span class="f" style="background:none">2¹⁰ = 1024 ≒ 10³</span></span>（桁数問題の心臓部）</li>
+      </ul>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">弧度法変換（180° = π が軸）</span></h4>
+      <div class="tbox"><table class="ref">
+        <tr>
+          <td><span class="f">30° = <span class="fr"><i>π</i><i>6</i></span></span></td>
+          <td><span class="f">45° = <span class="fr"><i>π</i><i>4</i></span></span></td>
+          <td><span class="f">60° = <span class="fr"><i>π</i><i>3</i></span></span></td>
+          <td><span class="f">90° = <span class="fr"><i>π</i><i>2</i></span></span></td>
+        </tr>
+        <tr>
+          <td><span class="f">120° = <span class="fr"><i>2π</i><i>3</i></span></span></td>
+          <td><span class="f">135° = <span class="fr"><i>3π</i><i>4</i></span></span></td>
+          <td><span class="f">150° = <span class="fr"><i>5π</i><i>6</i></span></span></td>
+          <td><span class="f">180° = π</span></td>
+        </tr>
+      </table></div>
+      <div class="note">「°に直してから考える」生徒は数Ⅲで詰む。<b>ラジアンのまま三角比が出る状態へ。</b></div>
+    </div>
+
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">階乗と組合せ</span></h4>
+      <ul>
+        <li><span class="f">3! = 6</span> <span class="f">4! = 24</span> <span class="f">5! = 120</span> <span class="f">6! = 720</span> <span class="f">7! = 5040</span></li>
+        <li><span class="f">nC2 = <span class="fr"><i>n(n−1)</i><i>2</i></span></span> は語彙として（<span class="f">10C2 = 45</span>）。<span class="f">nCr = nC(n−r)</span> で大きい r は反転。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 5 ========== -->
+  <section id="c5" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">5</span>
+      <div><h2>分野別の【感覚】と【語彙】</h2><span class="cgrade">大学入試編</span></div>
+    </div>
+    <div class="callout">
+      <p class="kicker">ここからは初動の勘</p>
+      <p style="margin:0">ここからは「知識」より<b>「見た瞬間の方針選択」</b>。入試の速度差は、計算力より初動の勘で生まれる。</p>
+    </div>
+
+    <h3>5-1　数と式・繁分数</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">逆数の反射</span></h4>
+      <p><span class="f"><span class="fr"><i>1</i><i><span class="fr"><i>1</i><i>4</i></span></i></span> = 4</span>　<span class="f"><span class="fr"><i>1</i><i><span class="fr"><i>2</i><i>3</i></span></i></span> = <span class="fr"><i>3</i><i>2</i></span></span>　<span class="f"><span class="fr"><i>a</i><i><span class="fr"><i>b</i><i>c</i></span></i></span> = <span class="fr"><i>ac</i><i>b</i></span></span></p>
+      <p style="margin:0"><b>調和平均の形：</b> <span class="f"><span class="fr"><i>1</i><i><span class="fr"><i>1</i><i>a</i></span>+<span class="fr"><i>1</i><i>b</i></span></i></span> = <span class="fr"><i>ab</i><i>a+b</i></span></span>
+        （並列抵抗・レンズ・仕事算・速さの往復平均で頻出）</p>
+    </div>
+    <div class="card l">
+      <h4><span class="tag l">作法</span><span class="ti">繁分数は分母分子に同じ数を掛けて一撃で潰す</span></h4>
+      <p><span class="f"><span class="fr"><i><span class="fr"><i>1</i><i>2</i></span>+<span class="fr"><i>1</i><i>3</i></span></i><i><span class="fr"><i>1</i><i>2</i></span>−<span class="fr"><i>1</i><i>3</i></span></i></span></span> → 分母分子に6を掛けて <span class="f"><span class="fr"><i>3+2</i><i>3−2</i></span> = 5</span></p>
+      <div class="note">「中を先に計算 → 外を計算」と2段階でやる生徒は、数Ⅲの極限・微分で毎回2倍の時間を払う。
+        <b>一撃で潰す型を高1で入れておきたい。</b></div>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">和と積を見たら対称式</span></h4>
+      <ul>
+        <li><span class="f">x²+y² = (x+y)²−2xy</span></li>
+        <li><span class="f">x³+y³ = (x+y)³−3xy(x+y)</span></li>
+        <li><span class="f">x+<span class="fr"><i>1</i><i>x</i></span> = t</span> なら <span class="f">x²+<span class="fr"><i>1</i><i>x²</i></span> = t²−2</span>（次数下げの入口）</li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">その他の初動</span></h4>
+      <ul>
+        <li>絶対値 → 場合分けの前に「グラフ・対称性・2乗」で回避できないか疑う</li>
+        <li>「正の数の和と積」→ 相加相乗 <span class="f">a+b ≥ 2√ab</span>（等号は a=b）が頭をよぎるか</li>
+        <li>二重根号 <span class="f">√(a+2√b)</span> → 足して a・掛けて b の2数を探す</li>
+      </ul>
+    </div>
+
+    <h3>5-2　二次関数</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">平方完成の即答形</span></h4>
+      <ul>
+        <li><span class="f">x²+bx = (x+<span class="fr"><i>b</i><i>2</i></span>)² − <span class="fr"><i>b²</i><i>4</i></span></span> を、途中式なしで書けるか</li>
+        <li>頂点 <span class="f">(−<span class="fr"><i>b</i><i>2a</i></span>, −<span class="fr"><i>D</i><i>4a</i></span>)</span>／判別式 <span class="f">D = b²−4ac</span>（b が偶数なら D/4）</li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">軸を見る初動</span></h4>
+      <ul>
+        <li>定義域つき最大最小 → 「軸と区間の位置関係」で3パターン（左・中・右）に構える</li>
+        <li>解の配置 → 「判別式・軸・端点の符号」の3点セット</li>
+      </ul>
+      <div class="note">二次関数は公式を知らない生徒はほぼいない。<b>差がつくのは「軸を見る」初動が反射かどうか。</b></div>
+    </div>
+
+    <h3>5-3　整数</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">整数の道具</span></h4>
+      <ul>
+        <li>素数表（〜100）と引っかけ合成数（§3）</li>
+        <li>連続する n 整数の積は n! の倍数（連続2→2の倍数、連続3→6の倍数）</li>
+        <li>平方数を4で割った余りは 0 か 1（3にはならない）／一の位は <span class="f">0,1,4,5,6,9</span> のみ</li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">整数問題の初動</span></h4>
+      <ul>
+        <li>「整数解を求めよ」→ <b>（　）×（　）＝整数</b> の因数分解型にできないか疑う</li>
+        <li>余りの問題 → 合同式（mod）で書き直す</li>
+        <li>互いに素・最大公約数 → ユークリッドの互除法</li>
+      </ul>
+    </div>
+
+    <h3>5-4　場合の数・確率</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">確率の土台</span></h4>
+      <ul>
+        <li>サイコロ2個は <b>36通り</b>。和の分布は和7が6通りで最多、和2と12が1通り（山型）</li>
+        <li>コイン n 枚は <span class="f">2ⁿ</span> 通り／カード・くじは「区別する」が原則</li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">確率の初動</span></h4>
+      <ul>
+        <li>「少なくとも1つ」→ <b>余事象</b>を先に疑う</li>
+        <li>「〜でない確率」「n回目に初めて」→ 補集合・積の分解</li>
+        <li>組合せか順列か迷ったら「並べてから重複で割る」基本に戻る</li>
+      </ul>
+      <div class="note">確率の答えが1を超えて平気で提出する生徒は「範囲チェック（0〜1）」の作法が入っていないだけ。
+        <b>確率理解の問題でなく、検算文化の問題。</b></div>
+    </div>
+
+    <h3>5-5　数列</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">Σ公式・部分分数（反射レベル）</span></h4>
+      <ul>
+        <li><span class="f">Σk = <span class="fr"><i>n(n+1)</i><i>2</i></span></span>　<span class="f">Σk² = <span class="fr"><i>n(n+1)(2n+1)</i><i>6</i></span></span>　<span class="f">Σk³ = {<span class="fr"><i>n(n+1)</i><i>2</i></span>}²</span></li>
+        <li>等比の和 <span class="f">= <span class="fr"><i>a(1−rⁿ)</i><i>1−r</i></span></span></li>
+        <li>部分分数：<span class="hi"><span class="f" style="background:none"><span class="fr"><i>1</i><i>k(k+1)</i></span> = <span class="fr"><i>1</i><i>k</i></span> − <span class="fr"><i>1</i><i>k+1</i></span></span></span></li>
+        <li><span class="f"><span class="fr"><i>1</i><i>k(k+2)</i></span> = <span class="fr"><i>1</i><i>2</i></span>(<span class="fr"><i>1</i><i>k</i></span> − <span class="fr"><i>1</i><i>k+2</i></span>)</span></li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">数列の初動</span></h4>
+      <ul>
+        <li>分母に積 → 部分分数で「消える和（telescoping）」を疑う</li>
+        <li>（等差）×（等比）の和 → <span class="f">S − rS</span> の型</li>
+        <li>漸化式 <span class="f">a(n+1) = p·a(n) + q</span> → 特性方程式で等比に持ち込む</li>
+      </ul>
+    </div>
+
+    <h3>5-6　三角・指数対数</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">加法定理まわり</span></h4>
+      <ul>
+        <li>加法定理は<b>完全暗記</b>。2倍角・半角・合成は「加法定理から60秒で導ける」状態を維持</li>
+        <li>翻訳：<span class="f">sin(90°−θ) = cosθ</span> <span class="f">sin(180°−θ) = sinθ</span> <span class="f">cos(−θ) = cosθ</span></li>
+        <li>15°, 75° は <span class="f">45°±30°</span> で作る（暗記でなく生成）</li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">三角・対数の初動</span></h4>
+      <ul>
+        <li><span class="f">a sinθ + b cosθ</span> を見たら<b>合成</b>（振幅 <span class="f">√(a²+b²)</span>）</li>
+        <li><span class="f">sin²θ</span> が出たら半角で<b>次数下げ</b></li>
+        <li>対数は「まとめてから」評価：<span class="f">log2+log5 = log10 = 1</span></li>
+        <li>桁数問題 → 常用対数で <span class="f">10ⁿ</span> の間に挟む</li>
+      </ul>
+    </div>
+
+    <h3>5-7　微分積分</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">面積公式ファミリー</span></h4>
+      <ul>
+        <li>放物線と直線：<span class="hi"><span class="f" style="background:none">S = <span class="fr"><i>|a|(β−α)³</i><i>6</i></span></span></span></li>
+        <li>放物線と2接線：<span class="f"><span class="fr"><i>1</i><i>12</i></span></span> 公式／3次関数と接線：<span class="f"><span class="fr"><i>1</i><i>12</i></span></span>（重解側）</li>
+        <li><span class="f">∫(x−α)(x−β)dx</span> 系はこの仲間として一括で持つ</li>
+      </ul>
+      <div class="note"><span class="f" style="background:none"><span class="fr"><i>1</i><i>6</i></span></span>公式を知らない生徒は共通テストで毎回5分を失う。ただし<b>一度は導かせないと、係数 a を忘れるなど使える形を誤認する。</b></div>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">微積の初動と検算</span></h4>
+      <ul>
+        <li>接線 → 「接点を t と置く」が第一手（接点が与えられていないとき）</li>
+        <li>極値をもつ条件 → <span class="f">f'(x) = 0</span> が異なる実数解、と即翻訳</li>
+        <li>偶関数・奇関数 → 対称区間の積分は「半分にして2倍」or「0」</li>
+        <li>検算：<b>積分したら微分して戻す。</b> 増減表は端の値と極限で整合チェック</li>
+      </ul>
+    </div>
+
+    <h3>5-8　図形・ベクトル</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">面積・半径の道具</span></h4>
+      <ul>
+        <li>面積：<span class="f">S = <span class="fr"><i>1</i><i>2</i></span>ab sinC</span>　<span class="f">S = <span class="fr"><i>1</i><i>2</i></span>|x₁y₂ − x₂y₁|</span>（座標があればこちらが速い）</li>
+        <li>内接円 <span class="f">r = <span class="fr"><i>S</i><i>s</i></span></span>（s は半周長）／外接円は正弦定理 <span class="f"><span class="fr"><i>a</i><i>sinA</i></span> = 2R</span></li>
+        <li>重心は中線を <span class="f">2 : 1</span> に内分／内分点公式は「たすき掛けの向き」ごと身体化</li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h4><span class="tag s">感覚</span><span class="ti">図形・ベクトルの初動</span></h4>
+      <ul>
+        <li>角2つと辺1つ → 正弦定理／辺2つと間の角、または辺3つ → 余弦定理</li>
+        <li>ベクトルの垂直 → 内積0、平行 → 実数倍。この2翻訳が全ての入口</li>
+        <li>「〜上にある」→ 係数の和が1（直線）、係数が正で和が1（線分・三角形内部）</li>
+      </ul>
+    </div>
+
+    <h3>5-9　概算の語彙（共通テスト・検算用）</h3>
+    <div class="card v">
+      <h4><span class="tag v">語彙</span><span class="ti">桁感覚のストック</span></h4>
+      <ul>
+        <li><span class="f">π ≒ 3.14</span>　<span class="f">π² ≒ 9.87（≒10）</span>　<span class="f">√10 ≒ 3.16</span>　<span class="f">e ≒ 2.72</span>　<span class="f">e³ ≒ 20</span></li>
+        <li><span class="f">2²⁰ ≒ 100万（=1024²）</span>　<span class="f">log₁₀π ≒ 0.497（ほぼ0.5）</span></li>
+        <li>1年 <span class="f">≒ 3.15×10⁷</span> 秒（π と偶然近い）</li>
+      </ul>
+      <div class="note">マーク式では「概算で選択肢が2つに絞れる」場面が多い。概算は数Ⅲ以降の
+        <b>速さ比べ（対数 ≪ 多項式 ≪ 指数）</b>の感覚にも直結する。</div>
+    </div>
+  </section>
+
+  <!-- ========== 6 ========== -->
+  <section id="c6" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">6</span>
+      <div><h2>入試の検算五種</h2><span class="cgrade">作法の総仕上げ</span></div>
+    </div>
+    <ol class="steps">
+      <li><b>特殊値代入。</b> 恒等式・一般解は x=0, 1 を入れて両辺一致を見る。</li>
+      <li><b>範囲チェック。</b> 確率は0〜1、長さ・面積は正、<span class="f">cosθ</span> は −1〜1。</li>
+      <li><b>対称性チェック。</b> 問題が a, b について対称なら、答えも対称のはず。</li>
+      <li><b>次数チェック。</b> 長さ×長さ=面積。答えの「次元」が合っているか。</li>
+      <li><b>逆演算。</b> 積分→微分、方程式の解→代入、因数分解→展開。</li>
+    </ol>
+    <div class="note">検算を「時間の無駄」と感じる生徒は多いが、<b>上位層ほど検算が速く・軽い。</b>
+      五種のうち1つを3秒でやる文化を、定期考査の段階から作りたい。</div>
+  </section>
+
+  <!-- ========== 7 ========== -->
+  <section id="c7" class="chapter measure rv">
+    <div class="ch-head">
+      <span class="cno">7</span>
+      <div><h2>使い方（授業運用メモ）</h2><span class="cgrade">単語帳としての回し方</span></div>
+    </div>
+    <ul class="plain">
+      <li>単語帳なので、<b>単元の前ではなく日常の帯時間で回す</b>（英単語テストと同じ運用）。</li>
+      <li>テストは「変換の往復」で。<span class="f">0.375 → <span class="fr"><i>3</i><i>8</i></span></span> だけでなく <span class="f"><span class="fr"><i>3</i><i>8</i></span> → 0.375</span> も。
+        §5は「この形を見たら？→第一手を答える」カードにできる。</li>
+      <li>生徒への伝え方：「暗記の押し付けではなく、<b>考える体力を高級な問題のために温存する技術</b>」。
+        語彙が反射になるほど、ワーキングメモリが思考に使える。</li>
+    </ul>
+    <div class="callout">
+      <p class="kicker">v3 候補</p>
+      <p style="margin:0">数Ⅲ（極限の速さ比べ・微積の計算反射・複素数平面の回転）、データの分析（分散の計算作法）、
+        共通テスト特有の時短術。現場で「これも単語帳行きだ」と思ったものを随時追記。</p>
+    </div>
+  </section>
+
+  <footer>
+    数学の単語帳 — 計算効率ハンドブック v2 ／ <b>【語彙】暗記　【作法】習慣　【感覚】勘</b>
+  </footer>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  // reading progress
+  var prog=document.getElementById('prog');
+  function upd(){
+    var h=document.documentElement;
+    var sc=h.scrollTop||document.body.scrollTop;
+    var max=h.scrollHeight-h.clientHeight;
+    prog.style.width=(max>0?(sc/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',upd,{passive:true});
+  window.addEventListener('resize',upd); upd();
+
+  // flashcards
+  document.querySelectorAll('[data-fc] .fc').forEach(function(c){
+    c.addEventListener('click',function(){c.classList.toggle('flip');});
+  });
+
+  // scroll-spy TOC
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  var spy=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var id='#'+e.target.id;
+        links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')===id);});
+      }
+    });
+  },{rootMargin:'-15% 0px -70% 0px'});
+  secs.forEach(function(s){if(s)spy.observe(s);});
+
+  // reveal on scroll
+  var rvs=[].slice.call(document.querySelectorAll('.rv'));
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){
+    rvs.forEach(function(el){el.classList.add('in');});
+  }else{
+    var ro=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});
+    },{rootMargin:'0px 0px -8% 0px'});
+    rvs.forEach(function(el){ro.observe(el);});
+  }
+})();
+</script>
+
+</body>
+</html>
